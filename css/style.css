@@ -1,0 +1,756 @@
+:root {
+  --transition-speed: 1.2s;
+  --timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  /* Та самая кривая Make */
+}
+
+
+
+body,
+html {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  background: #000;
+  font-family : 'Neue Haas Grotesk Display Pro' , sans-serif ; 
+                                                
+}
+
+h2 {
+  font-size: 30vmin;
+  font-weight: 700;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+.slider {
+  position: relative;
+  height: 450vh;
+  /* Общая высота для скролла двух слайдов */
+}
+
+.slide {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#slide-1 {
+  position: relative;
+  z-index: 4;
+}
+
+/* Уезжает сам */
+#slide-2 {
+  position: fixed;
+  top: 0;
+  z-index: 2;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Ждет под 1-м */
+#slide-3 {
+  position: fixed;
+  top: 0;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* Ждет под 2-м */
+#slide-4 {
+  position: fixed;
+  top: 0;
+  z-index: 1;
+}
+
+/* Оболочка для текстов, чтобы они лежали друг на друге */
+.text-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Общий стиль для заголовков на 2-м и 3-м слайдах */
+.reveal-text {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+    width: fit-content;
+    text-align: center;
+    opacity: 0;
+    /* Убираем transition для transform и opacity, чтобы JS управлял ими мгновенно */
+    transition: none; 
+    will-change: transform, opacity;
+  font-size: 5vw;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  /* Чтобы scale не дергался */
+  will-change: transform, opacity; 
+}
+
+.reveal-text-link {
+  font-size: 16px;
+  font-weight: 200;
+  line-height: 2;
+  text-transform: initial;
+  text-align: end;
+  margin-right: 5px;
+}
+
+/* Когда текст уходит вверх */
+.reveal-text.exit-up {
+  opacity: 0;
+  transform: translateY(-1000px);
+}
+
+/* Когда текст активен */
+.reveal-text.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media ( max-width: 768px ) {
+  .reveal-text {
+    font-size: 10vw;
+  }
+}
+
+.reveal-text a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.3s ease-in-out;
+}
+
+.reveal-text a:hover {
+  transition: color 0.3s ease-in-out;
+  color: #c49a6c;
+}
+
+
+/* Эффект при активации (когда JS добавил .active) */
+.active .reveal-text {
+  opacity: 1;
+}
+
+/* .text-dots {
+  position: absolute;
+  right: 2vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 100;
+}
+
+.dot-wrapper {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+    transition: transform 0.3s ease-in-out, border 0.3s ease-in-out, background 0.3s ease-in ;
+}
+
+.dot-wrapper:hover {
+  transform: scale(1.3); 
+  border: 1px solid #c49a6c; 
+  
+}
+
+.dot-fill {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4); 
+  transform: scale(0); 
+  border-radius: 50%;
+  will-change: transform;
+} */
+
+
+/* Видео внутри должно быть фиксированным, чтобы не дергалось при скролле */
+/* .video-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6);
+} */
+
+.image-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6);
+}
+
+/* Контейнер, создающий глубину */
+.slide-content {
+  perspective: 2000px;
+  width: 100vw;
+  height: 100vh;
+  /* Растянем на весь экран для центровки */
+  display: flex;
+  justify-content: center;
+  /* align-items: center;  */
+  /* Центрируем куб внутри */
+  /* pointer-events: none; */
+}
+
+.slide-content--end {
+  justify-content: center;
+}
+
+/* Фиксированный хедер поверх всего */
+.main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0px 50px;
+  z-index: 10000;
+  /* Самый высокий слой */
+  box-sizing: border-box;
+  
+}
+
+.main-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: end;
+  gap: 50px;
+  width: 100%;
+  padding: 68px 50px;
+  z-index: 10000;
+  box-sizing: border-box;
+ /*  background: rgba(33, 52, 76, 0.8); */
+}
+
+
+
+.header-logo {
+  width: calc(30vmin / 4);
+}
+
+.menu-list {
+  position: relative;
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 40px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+
+.nav-link {
+  margin: 0;
+  
+}
+
+.menu-list a {
+  margin: 0;
+  pointer-events: auto;
+  color: white;
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 16px;
+  letter-spacing: 4%;
+  /* У каждого пункта будет свой transform, управляемый JS */
+  will-change: transform;
+  transition: color 0.3s ease-in-out;
+}
+
+@media (max-width: 769px) {
+  .menu-list a {
+    font-size: 14px;
+  }
+}
+
+.menu-list a:hover {
+  color: #c49a6c;
+}
+
+.lang-link {
+  padding: 0 5px;
+  border-radius: 100px;
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  line-height: 140%;
+  transition: color 0.3s;
+}
+
+.lang-link:hover {
+    background-color: var(--color-orang);
+    color: #c49a6c;
+  }
+
+.lang-link.is-active {
+    background-color: var(--color-orang);
+    color: var(--color-light); 
+  }
+
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Пустое место под логотип (для ориентира) */
+.header-logo-place {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 64px);
+  width: 128px;
+  /* Примерная ширина твоего слова Architecture */
+  display: flex;
+  justify-content: center;
+  /* Центрируем квадратный логотип внутри широкого поля */
+  align-items: center;
+}
+
+.final-logo {
+  height: 128px;
+  width: auto;
+  opacity: 0;
+  /* Изначально скрыт */
+  transition: opacity 0.4s ease;
+  /* Проявится, когда куб долетит */
+}
+
+.as-logo .cube {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.2s;
+}
+
+.is-logo-active .final-logo {
+  opacity: 0;
+  transition-delay: 0.6s;
+}
+
+/* Когда СКРОЛЛИМ ВВЕРХ (логотип исчезает) */
+/* Здесь задержки нет, поэтому он исчезнет мгновенно вместе с началом движения бруска */
+body:not(.is-logo-active) .final-logo {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+body:not(.is-logo-active) .cube {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Кнопка Бургер */
+.mobile-burger {
+  display: none; /* Скрыт на десктопе */
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  width: 30px;
+  height: 20px;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  z-index: 12000;
+}
+
+.mobile-burger span {
+  width: 100%;
+  height: 2px;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+/* Оверлей меню */
+.mobile-menu {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #21344C;
+  z-index: 11000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(-100%); /* Изначально спрятано вверху */
+  transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  text-align: center;
+}
+
+.mobile-link {
+  color: #c49a6c;
+  text-decoration: none;
+  font-size: 6vw;
+  text-transform: uppercase;
+  letter-spacing: 4%;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s ease;
+}
+
+/* СОСТОЯНИЕ: ОТКРЫТО */
+.menu-open .mobile-menu {
+  transform: translateY(0);
+}
+
+.menu-open .mobile-link {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.3s; /* Задержка появления текста */
+}
+
+/* Анимация иконки в крестик */
+.menu-open #burger span:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+.menu-open #burger span:nth-child(2) {
+  opacity: 0;
+}
+.menu-open #burger span:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Адаптив: Показываем бургер только на узких экранах */
+@media (max-width: 768px) {
+  .mobile-burger { display: flex; }
+  .main-nav { display: none; } /* Прячем десктопное меню */
+}
+
+
+#hero-cube {
+  opacity: 0;
+  transition: transform 2s cubic-bezier(0.19, 1, 0.22, 1), opacity 1s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.show-cube #hero-cube {
+  opacity: 1;
+}
+
+
+
+
+/* ОБНОВЛЕННЫЙ ПЕРЕЛЕТ БРУСКА */
+.cube-viewport {
+  position: fixed;
+  z-index: 999999;
+  top: 50%;
+  left: 50%;
+  height: 30vmin;
+  width: 30vmin;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 4s ease 0.1s;
+  /* Плавное проявление без рывков */
+  pointer-events: none;
+}
+
+.cube-viewport:hover .side-image svg {
+    fill: #c49a6c;
+  }
+
+
+
+
+
+.show-cube .cube-viewport {
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+
+.logo-box {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+  /* Скорость исчезновения */
+}
+
+
+/* Собранный логотип исчезает чуть позже, чтобы подмена была бесшовной */
+.show-cube .logo-box {
+  opacity: 0 !important;
+  transition: opacity 1s ease 1s;
+  /* Исчезает, когда куб уже проявился */
+  pointer-events: none;
+}
+
+/* Когда скроллим, брусок "летит" в координаты хедера */
+
+/* Сам брусок */
+.cube {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+  width: 100%;
+  height: 30vmin;
+  transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  /* Растягиваем на весь куб */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Для Safari и Chrome */
+  transition: opacity 0.5s ease;
+}
+
+.side-image svg {
+  width: 30vmin;
+  fill: white;
+  transition: fill 0.3s ease-in-out;
+}
+
+/* Раскладка граней по кругу */
+.front {
+  transform: rotateX(0deg) translateZ(15vmin);
+}
+
+.bottom {
+  transform: rotateX(-90deg) translateZ(15vmin);
+}
+
+.back {
+  transform: rotateX(-180deg) translateZ(15vmin);
+}
+
+.top {
+  transform: rotateX(-270deg) translateZ(15vmin);
+}
+
+/* ГРАНИ 1 и 3 (Плотные - NIKO) */
+.front,
+.back {
+  color: white;
+  height: 100%;
+  margin: 0;
+}
+
+/* ГРАНИ 2 и 4 (Контурные - Sustainability) */
+/* Мы объединяем .bottom и .top, чтобы 4-я грань не пропадала */
+.bottom,
+.top {
+  color: transparent !important;
+  /* Убираем заливку */
+  font-size: 30vmin;
+  /* Чуть уменьшил, чтобы влезло в 120px */
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 30vmin;
+  /* Должно совпадать с высотой куба */
+  white-space: nowrap;
+  -webkit-text-stroke: 3px rgba(255, 255, 255, 0.3);
+  /* Тонкая белая обводка */
+  letter-spacing: 12px;
+  /* Чуть увеличим межбуквенный интервал для легкости */
+  transition: all 0.8s ease;
+}
+
+.logo-box {
+  position: fixed;
+  top: calc(50% - 15vmin);
+  left: calc(50% - 15vmin);
+  width: 30vmin;
+  height: 30vmin;
+  transform-style: preserve-3d;
+  perspective: 2000px;
+  transform-style: preserve-3d;
+}
+
+.logo-parti {
+  position: absolute;
+  /* 2.5 секунды — это даст время рассмотреть полет */
+  transition: transform 2.5s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 2s ease-out;
+
+  /* Обязательно для 3D разлета */
+  will-change: transform, opacity;
+  opacity: 0;
+  /* Изначально детали невидимы */
+}
+
+.logo-box.is-assembled .logo-parti {
+  opacity: 1;
+  /* Возвращаем масштаб в 1 и обнуляем разлет */
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1) !important;
+}
+
+.logo-parti--1 {
+  width: 13.5vmin;
+  top: 0%;
+  left: 0.5%;
+}
+
+.logo-parti--2 {
+  width: 13.5vmin;
+  bottom: 54.8%;
+  left: 0;
+}
+
+.logo-parti--3 {
+  width: 5.445vmin;
+  top: 0%;
+  left: 54.8%;
+}
+
+.logo-parti--4 {
+  width: 5.445vmin;
+  top: 0%;
+  right: 0;
+  ;
+}
+
+.logo-parti--5 {
+  width: 6.825vmin;
+  top: 54.7%;
+  left: 0;
+}
+
+.logo-parti--6 {
+  width: 6.825vmin;
+  bottom: 0;
+  left: 0;
+}
+
+.logo-parti--7 {
+  height: 13.5vmin;
+  bottom: 0.3%;
+  right: 54.6%;
+}
+
+.logo-parti--8 {
+  width: 13.5vmin;
+  bottom: 0.4%;
+  right: 0.4%;
+}
+
+.logo-primer {
+  position: absolute;
+  width: 20vw;
+  height: 20vw;
+  top: calc(50% - 10vw);
+  left: calc(50% - 10vw);
+  opacity: 0.2;
+}
+
+.footer {
+  
+  background: rgb(0, 0, 0);
+  /* Например, светлая секция для контраста */
+  color: rgb(255, 255, 255);
+  padding: 100px 50px;
+}
+
+.content-wrapper {
+  position: relative;
+  z-index: 20; /* Выше слайдера */
+ 
+  background: #000;
+  will-change: transform;
+}
+
+.projects-section {
+  padding-block: 100px;
+  background: #21344C;
+   /* Ровно после всех слайдов */
+}
+
+.filter-controls {
+  
+  z-index: 6;
+ 
+  will-change: transform;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  height: 500px;
+  gap: 30px;
+  padding: 50px;
+  transition: all 0.5s ease;
+}
+
+.project-item {
+ 
+  overflow: hidden;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Скрытое состояние карточки */
+.project-item.hide {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  position: absolute; /* Чтобы не занимали место в сетке */
+  visibility: hidden;
+}
+
+.filter-btn {
+  background: none;
+  border: 1px solid #333;
+  color: #fff;
+  padding: 8px 20px;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: 0.3s;
+}
+
+.filter-btn.active {
+  background: #fff;
+  color: #000;
+}
